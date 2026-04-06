@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中陰表アプリ</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f4f4f9; padding: 20px; color: #333; }
+        .card { background: white; padding: 20px; border-radius: 12px; shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
+        h1 { font-size: 1.5rem; text-align: center; color: #4a4a4a; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; }
+        input[type="date"], input[type="text"] { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border-bottom: 1px solid #eee; padding: 12px 8px; text-align: left; }
+        th { background-color: #f8f8f8; font-size: 0.9rem; }
+        .highlight { color: #d9534f; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>中陰表計算</h1>
+    
+    <label>故人のお名前</label>
+    <input type="text" id="name" placeholder="例：山田 太郎">
+
+    <label>命日（没年月日）</label>
+    <input type="date" id="deathDate" onchange="calculate()">
+
+    <div id="result">
+        <table id="calcTable" style="display:none;">
+            <thead>
+                <tr>
+                    <th>法要名</th>
+                    <th>日程</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        const dateVal = document.getElementById('deathDate').value;
+        if (!dateVal) return;
+
+        const baseDate = new Date(dateVal);
+        const events = [
+            { name: "初七日", days: 6 },
+            { name: "二七日", days: 13 },
+            { name: "三七日", days: 20 },
+            { name: "四七日", days: 27 },
+            { name: "五七日 (三十五日)", days: 34 },
+            { name: "六七日", days: 41 },
+            { name: "七七日 (四十九日)", days: 48 },
+            { name: "百箇日", days: 99 }
+        ];
+
+        const tableBody = document.getElementById('tableBody');
+        const table = document.getElementById('calcTable');
+        tableBody.innerHTML = "";
+        table.style.display = "table";
+
+        events.forEach(event => {
+            const evDate = new Date(baseDate);
+            evDate.setDate(baseDate.getDate() + event.days);
+            
+            const row = `<tr>
+                <td>${event.name}</td>
+                <td>${evDate.getFullYear()}年${evDate.getMonth() + 1}月${evDate.getDate()}日</td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+    }
+</script>
+
+</body>
+</html>
