@@ -2,78 +2,164 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>中陰表アプリ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="robots" content="noindex,nofollow">
+    <title>寺院用 中陰管理</title>
     <style>
-        body { font-family: sans-serif; background-color: #f4f4f9; padding: 20px; color: #333; }
-        .card { background: white; padding: 20px; border-radius: 12px; shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
-        h1 { font-size: 1.5rem; text-align: center; color: #4a4a4a; }
-        label { display: block; margin-bottom: 8px; font-weight: bold; }
-        input[type="date"], input[type="text"] { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border-bottom: 1px solid #eee; padding: 12px 8px; text-align: left; }
-        th { background-color: #f8f8f8; font-size: 0.9rem; }
-        .highlight { color: #d9534f; font-weight: bold; }
+        :root { --main-bg: #f8f9fa; --card-bg: #ffffff; --primary: #2c3e50; --sat: #007aff; --sun: #ff3b30; }
+        body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; background: var(--main-bg); margin: 0; padding: 15px; font-size: 14px; }
+        .container { max-width: 600px; margin: auto; }
+        .card { background: var(--card-bg); border-radius: 12px; padding: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h1, h2 { text-align: center; color: var(--primary); font-size: 1.2rem; }
+        
+        .form-group { margin-bottom: 10px; }
+        label { display: block; font-weight: bold; margin-bottom: 4px; color: #555; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 16px; box-sizing: border-box; }
+        
+        .btn-group { display: flex; gap: 8px; margin-top: 10px; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-add { background: #28a745; color: white; }
+        .btn-share { background: #007aff; color: white; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; table-layout: fixed; }
+        th, td { border-bottom: 1px solid #eee; padding: 12px 5px; text-align: left; }
+        .sat { color: var(--sat); } .sun { color: var(--sun); font-weight: bold; }
+        
+        .list-section { border-top: 2px solid #ddd; padding-top: 20px; }
+        .list-item { background: white; padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid #eee; }
+        .age-info { font-size: 0.8rem; color: #666; margin-top: 5px; }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h1>中陰表計算</h1>
-    
-    <label>故人のお名前</label>
-    <input type="text" id="name" placeholder="例：山田 太郎">
+<div class="container">
+    <div class="card" id="input-form">
+        <h1>新しく登録</h1>
+        <div class="form-group">
+            <label>故人名</label>
+            <input type="text" id="name" placeholder="お名前">
+        </div>
+        <div class="form-group">
+            <label>命日</label>
+            <input type="date" id="deathDate">
+        </div>
+        <div class="form-group">
+            <label>没時年齢（任意）</label>
+            <input type="number" id="deathAge" placeholder="満年齢">
+        </div>
+        <button class="btn-add" onclick="saveData()">登録・計算</button>
+    </div>
 
-    <label>命日（没年月日）</label>
-    <input type="date" id="deathDate" onchange="calculate()">
-
-    <div id="result">
-        <table id="calcTable" style="display:none;">
-            <thead>
-                <tr>
-                    <th>法要名</th>
-                    <th>日程</th>
-                </tr>
-            </thead>
+    <div id="detail-view" class="card" style="display:none;">
+        <button onclick="showList()" style="background:#eee; margin-bottom:10px;">← 一覧に戻る</button>
+        <h2 id="view-title"></h2>
+        <div id="view-age" class="age-info" style="text-align:center;"></div>
+        <table id="resultTable">
+            <thead><tr><th>法要名</th><th>日程</th></tr></thead>
             <tbody id="tableBody"></tbody>
         </table>
+        <div class="btn-group">
+            <button class="btn-share" onclick="sendMsg()">メッセージ送信</button>
+            <button onclick="window.print()" style="background:#666; color:white;">印刷(PDF)</button>
+        </div>
+    </div>
+
+    <div class="list-section">
+        <h2>現在の中陰一覧</h2>
+        <div id="member-list"></div>
     </div>
 </div>
 
 <script>
-    function calculate() {
-        const dateVal = document.getElementById('deathDate').value;
-        if (!dateVal) return;
+    // 祝日簡易判定（振替休日等は考慮しない簡易版）
+    function isHoliday(date) {
+        const m = date.getMonth() + 1; const d = date.getDate();
+        const holidays = ["1-1","1-2","1-3","2-11","2-23","3-20","3-21","4-29","5-3","5-4","5-5","8-11","9-22","9-23","11-3","11-23","12-31"];
+        return holidays.includes(`${m}-${d}`);
+    }
 
-        const baseDate = new Date(dateVal);
-        const events = [
-            { name: "初七日", days: 6 },
-            { name: "二七日", days: 13 },
-            { name: "三七日", days: 20 },
-            { name: "四七日", days: 27 },
-            { name: "五七日 (三十五日)", days: 34 },
-            { name: "六七日", days: 41 },
-            { name: "七七日 (四十九日)", days: 48 },
-            { name: "百箇日", days: 99 }
-        ];
+    function saveData() {
+        const name = document.getElementById('name').value || "無名";
+        const date = document.getElementById('deathDate').value;
+        const age = document.getElementById('deathAge').value;
+        if (!date) return alert("命日を入力してください");
 
-        const tableBody = document.getElementById('tableBody');
-        const table = document.getElementById('calcTable');
-        tableBody.innerHTML = "";
-        table.style.display = "table";
+        const newData = { id: Date.now(), name, date, age };
+        let list = JSON.parse(localStorage.getItem('chuin_list') || "[]");
+        list.push(newData);
+        localStorage.setItem('chuin_list', JSON.stringify(list));
+        
+        document.getElementById('name').value = "";
+        document.getElementById('deathAge').value = "";
+        renderList();
+    }
 
-        events.forEach(event => {
-            const evDate = new Date(baseDate);
-            evDate.setDate(baseDate.getDate() + event.days);
-            
-            const row = `<tr>
-                <td>${event.name}</td>
-                <td>${evDate.getFullYear()}年${evDate.getMonth() + 1}月${evDate.getDate()}日</td>
-            </tr>`;
-            tableBody.innerHTML += row;
+    function renderList() {
+        const listDiv = document.getElementById('member-list');
+        let list = JSON.parse(localStorage.getItem('chuin_list') || "[]");
+        const now = new Date();
+        
+        // 49日（48日後）経過チェック
+        list = list.filter(item => {
+            const limit = new Date(item.date);
+            limit.setDate(limit.getDate() + 48);
+            return limit >= now;
+        });
+        localStorage.setItem('chuin_list', JSON.stringify(list));
+
+        listDiv.innerHTML = list.length ? "" : "<p style='text-align:center'>登録はありません</p>";
+        list.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `<div><strong>${item.name} 様</strong><br><small>命日: ${item.date}</small></div><span>〉</span>`;
+            div.onclick = () => showDetail(item);
+            listDiv.appendChild(div);
         });
     }
-</script>
 
+    function showDetail(item) {
+        document.getElementById('input-form').style.display = 'none';
+        document.getElementById('detail-view').style.display = 'block';
+        document.getElementById('view-title').innerText = `${item.name} 様 中陰表`;
+        
+        // 年齢表示
+        if(item.age) {
+            const birthYear = new Date(item.date).getFullYear() - parseInt(item.age);
+            const currentAge = new Date().getFullYear() - birthYear;
+            document.getElementById('view-age').innerText = `没時満年齢: ${item.age}歳 / 現在生きていれば: 約${currentAge}歳`;
+        }
+
+        const baseDate = new Date(item.date);
+        const events = [
+            {n:"初七日",d:6},{n:"二七日",d:13},{n:"三七日",d:20},{n:"四七日",d:27},
+            {n:"五七日",d:34},{n:"六七日",d:41},{n:"四十九日",d:48},{n:"百箇日",d:99}
+        ];
+
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = "";
+        events.forEach(e => {
+            const evD = new Date(baseDate); evD.setDate(baseDate.getDate() + e.d);
+            const day = evD.getDay();
+            let cls = "";
+            if (day === 6) cls = "sat";
+            if (day === 0 || isHoliday(evD)) cls = "sun";
+            
+            const dateStr = `${evD.getMonth()+1}/${evD.getDate()}(${["日","月","火","水","木","金","土"][day]})`;
+            tbody.innerHTML += `<tr><th>${e.n}</th><td class="${cls}">${dateStr}</td></tr>`;
+        });
+    }
+
+    function showList() {
+        document.getElementById('input-form').style.display = 'block';
+        document.getElementById('detail-view').style.display = 'none';
+    }
+
+    function sendMsg() {
+        const text = document.getElementById('detail-view').innerText;
+        window.open(`https://line.me/R/msg/text/?${encodeURIComponent(text)}`);
+    }
+
+    window.onload = renderList;
+</script>
 </body>
 </html>
