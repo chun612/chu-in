@@ -4,74 +4,103 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="robots" content="noindex,nofollow">
-    <title>寺院用 中陰管理</title>
+    <title>寺院用 中陰管理システム</title>
     <style>
-        :root { --main-bg: #f8f9fa; --card-bg: #ffffff; --primary: #2c3e50; --sat: #007aff; --sun: #ff3b30; }
-        body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; background: var(--main-bg); margin: 0; padding: 15px; font-size: 14px; }
-        .container { max-width: 600px; margin: auto; }
-        .card { background: var(--card-bg); border-radius: 12px; padding: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        h1, h2 { text-align: center; color: var(--primary); font-size: 1.2rem; }
+        :root { --primary: #2c3e50; --bg: #f4f7f6; --sat: #007aff; --sun: #ff3b30; }
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; background: var(--bg); margin: 0; padding: 15px; color: #333; }
+        .container { max-width: 500px; margin: auto; }
+        .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        h1, h2 { text-align: center; color: var(--primary); font-size: 1.2rem; margin-top: 0; }
         
-        .form-group { margin-bottom: 10px; }
-        label { display: block; font-weight: bold; margin-bottom: 4px; color: #555; }
-        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 16px; box-sizing: border-box; }
+        /* 入力欄の統一スタイル */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 0.9rem; color: #666; }
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #ccc; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            background: #fff;
+            -webkit-appearance: none; /* iPhoneの背景色固定を解除 */
+        }
         
-        .btn-group { display: flex; gap: 8px; margin-top: 10px; }
-        button { flex: 1; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
-        .btn-add { background: #28a745; color: white; }
-        .btn-share { background: #007aff; color: white; }
+        .btn-add { width: 100%; background: #28a745; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; }
         
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; table-layout: fixed; }
-        th, td { border-bottom: 1px solid #eee; padding: 12px 5px; text-align: left; }
-        .sat { color: var(--sat); } .sun { color: var(--sun); font-weight: bold; }
-        
-        .list-section { border-top: 2px solid #ddd; padding-top: 20px; }
-        .list-item { background: white; padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid #eee; }
-        .age-info { font-size: 0.8rem; color: #666; margin-top: 5px; }
+        /* テーブルのスタイル */
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border-bottom: 1px solid #eee; padding: 15px 5px; text-align: center; }
+        th { color: #888; font-weight: normal; font-size: 0.9rem; }
+        td { font-weight: bold; font-size: 1rem; }
+        .sat { color: var(--sat); }
+        .sun { color: var(--sun); }
+
+        /* リスト表示 */
+        .list-item { background: #fff; padding: 15px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #eee; cursor: pointer; }
+        .age-text { font-size: 0.8rem; color: #777; margin: 5px 0; text-align: center; }
+
+        /* ボタン群 */
+        .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .btn { padding: 12px; border-radius: 8px; border: none; font-weight: bold; color: white; cursor: pointer; font-size: 0.9rem; }
+        .btn-line { background: #06c755; }
+        .btn-mail { background: #555; }
+        .btn-print { background: #007aff; grid-column: span 2; }
+
+        /* 印刷時の設定 */
+        @media print {
+            body { background: white; padding: 0; }
+            .container { max-width: 100%; }
+            #input-form, .list-section, button, .action-btns, .back-btn { display: none !important; }
+            .card { box-shadow: none; border: none; padding: 0; }
+            h2 { font-size: 1.5rem; margin-top: 50px; }
+            table { width: 90%; margin: 30px auto; border: 1px solid #000; }
+            th, td { border: 1px solid #000; padding: 10px; }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
     <div class="card" id="input-form">
-        <h1>新しく登録</h1>
+        <h1>中陰表 登録</h1>
         <div class="form-group">
             <label>故人名</label>
-            <input type="text" id="name" placeholder="お名前">
+            <input type="text" id="name" placeholder="お名前を入力">
         </div>
         <div class="form-group">
             <label>命日</label>
-            <input type="date" id="deathDate">
+            <input type="date" id="deathDate" min="1926-01-01">
         </div>
         <div class="form-group">
             <label>没時年齢（任意）</label>
-            <input type="number" id="deathAge" placeholder="満年齢">
+            <input type="number" id="deathAge" placeholder="満年齢を入力">
         </div>
-        <button class="btn-add" onclick="saveData()">登録・計算</button>
+        <button class="btn-add" onclick="saveData()">登録して計算</button>
     </div>
 
     <div id="detail-view" class="card" style="display:none;">
-        <button onclick="showList()" style="background:#eee; margin-bottom:10px;">← 一覧に戻る</button>
+        <button class="back-btn" onclick="showList()" style="margin-bottom:15px;">← 一覧に戻る</button>
         <h2 id="view-title"></h2>
-        <div id="view-age" class="age-info" style="text-align:center;"></div>
+        <div id="view-age" class="age-text"></div>
         <table id="resultTable">
             <thead><tr><th>法要名</th><th>日程</th></tr></thead>
             <tbody id="tableBody"></tbody>
         </table>
-        <div class="btn-group">
-            <button class="btn-share" onclick="sendMsg()">メッセージ送信</button>
-            <button onclick="window.print()" style="background:#666; color:white;">印刷(PDF)</button>
+        <div class="action-btns">
+            <button class="btn btn-line" onclick="sendLine()">LINE送信</button>
+            <button class="btn btn-mail" onclick="sendMail()">メール送信</button>
+            <button class="btn btn-print" onclick="window.print()">PDF/印刷 (表のみ)</button>
         </div>
     </div>
 
-    <div class="list-section">
-        <h2>現在の中陰一覧</h2>
+    <div class="list-section" id="list-section">
+        <h2 style="margin-top:20px;">現在の中陰一覧</h2>
         <div id="member-list"></div>
     </div>
 </div>
 
 <script>
-    // 祝日簡易判定（振替休日等は考慮しない簡易版）
     function isHoliday(date) {
         const m = date.getMonth() + 1; const d = date.getDate();
         const holidays = ["1-1","1-2","1-3","2-11","2-23","3-20","3-21","4-29","5-3","5-4","5-5","8-11","9-22","9-23","11-3","11-23","12-31"];
@@ -99,7 +128,7 @@
         let list = JSON.parse(localStorage.getItem('chuin_list') || "[]");
         const now = new Date();
         
-        // 49日（48日後）経過チェック
+        // 49日経過で自動削除
         list = list.filter(item => {
             const limit = new Date(item.date);
             limit.setDate(limit.getDate() + 48);
@@ -107,7 +136,7 @@
         });
         localStorage.setItem('chuin_list', JSON.stringify(list));
 
-        listDiv.innerHTML = list.length ? "" : "<p style='text-align:center'>登録はありません</p>";
+        listDiv.innerHTML = list.length ? "" : "<p style='text-align:center; color:#999;'>データはありません</p>";
         list.forEach(item => {
             const div = document.createElement('div');
             div.className = 'list-item';
@@ -119,14 +148,16 @@
 
     function showDetail(item) {
         document.getElementById('input-form').style.display = 'none';
+        document.getElementById('list-section').style.display = 'none';
         document.getElementById('detail-view').style.display = 'block';
         document.getElementById('view-title').innerText = `${item.name} 様 中陰表`;
         
-        // 年齢表示
         if(item.age) {
             const birthYear = new Date(item.date).getFullYear() - parseInt(item.age);
             const currentAge = new Date().getFullYear() - birthYear;
-            document.getElementById('view-age').innerText = `没時満年齢: ${item.age}歳 / 現在生きていれば: 約${currentAge}歳`;
+            document.getElementById('view-age').innerText = `没時満年齢: ${item.age}歳 / 存命なら今年: 約${currentAge}歳`;
+        } else {
+            document.getElementById('view-age').innerText = "";
         }
 
         const baseDate = new Date(item.date);
@@ -143,7 +174,6 @@
             let cls = "";
             if (day === 6) cls = "sat";
             if (day === 0 || isHoliday(evD)) cls = "sun";
-            
             const dateStr = `${evD.getMonth()+1}/${evD.getDate()}(${["日","月","火","水","木","金","土"][day]})`;
             tbody.innerHTML += `<tr><th>${e.n}</th><td class="${cls}">${dateStr}</td></tr>`;
         });
@@ -151,15 +181,29 @@
 
     function showList() {
         document.getElementById('input-form').style.display = 'block';
+        document.getElementById('list-section').style.display = 'block';
         document.getElementById('detail-view').style.display = 'none';
     }
 
-    function sendMsg() {
-        const text = document.getElementById('detail-view').innerText;
-        window.open(`https://line.me/R/msg/text/?${encodeURIComponent(text)}`);
+    function getShareText() {
+        const title = document.getElementById('view-title').innerText;
+        const age = document.getElementById('view-age').innerText;
+        const rows = Array.from(document.querySelectorAll('#tableBody tr')).map(tr => {
+            return `${tr.querySelector('th').innerText}: ${tr.querySelector('td').innerText}`;
+        }).join('\n');
+        return `${title}\n${age}\n\n${rows}`;
+    }
+
+    function sendLine() {
+        window.open(`https://line.me/R/msg/text/?${encodeURIComponent(getShareText())}`);
+    }
+
+    function sendMail() {
+        window.location.href = `mailto:?subject=中陰表の送付&body=${encodeURIComponent(getShareText())}`;
     }
 
     window.onload = renderList;
 </script>
+
 </body>
 </html>
