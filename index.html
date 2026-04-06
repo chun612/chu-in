@@ -6,228 +6,112 @@
     <meta name="robots" content="noindex,nofollow">
     <title>寺院用 中陰管理システム</title>
     <style>
-        :root { 
-            --primary: #4a443f; 
-            --accent: #8e7dbe; 
-            --bg: #fdfaf5; 
-            --sat: #0056b3; 
-            --sun: #b30000; 
-        }
-        * { box-sizing: border-box; }
-        body { 
-            font-family: "Sawarabi Mincho", "Hiragino Mincho ProN", serif; 
-            background-color: var(--bg); 
-            margin: 0; padding: 15px; color: var(--primary); 
-            background-image: radial-gradient(#eaddca 1px, transparent 1px);
-            background-size: 20px 20px;
-        }
-        .header-deco { width: 100%; height: 8px; background: linear-gradient(to right, #8e7dbe, #d4af37, #8e7dbe); margin-bottom: 20px; border-radius: 4px; }
+        :root { --primary: #4a443f; --accent: #8e7dbe; --bg: #fdfaf5; --sat: #0056b3; --sun: #b30000; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: "Sawarabi Mincho", "Hiragino Mincho ProN", serif; background-color: var(--bg); margin: 0; padding: 15px; color: var(--primary); background-image: radial-gradient(#eaddca 1px, transparent 1px); background-size: 20px 20px; overflow-x: hidden; }
         .container { max-width: 500px; margin: auto; }
-        .card { background: rgba(255, 255, 255, 0.95); border-radius: 12px; padding: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 25px; border: 1px solid #eaddca; }
-        h1, h2 { text-align: center; color: var(--primary); font-size: 1.4rem; margin-top: 0; letter-spacing: 0.1em; }
-        
-        .form-group { margin-bottom: 18px; }
-        label { display: block; font-weight: bold; margin-bottom: 8px; font-size: 0.95rem; color: #5d5751; }
-        
-        /* 入力欄のスタイル */
-        input[type="text"], input[type="number"], select { 
-            width: 100%; padding: 12px; border: 1px solid #dcd3c9; border-radius: 8px; 
-            font-size: 16px; background: #fff; height: 48px;
-        }
-        /* 日付選択を横並びに */
+        .card { background: rgba(255, 255, 255, 0.95); border-radius: 12px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 20px; border: 1px solid #eaddca; }
+        h1, h2 { text-align: center; color: var(--primary); font-size: 1.2rem; margin: 0 0 15px 0; letter-spacing: 0.1em; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; color: #5d5751; }
+        input[type="text"], input[type="number"], select { width: 100%; padding: 12px; border: 1px solid #dcd3c9; border-radius: 8px; font-size: 16px; background: #fff; height: 48px; }
         .date-selectors { display: flex; gap: 5px; }
-        .date-selectors select { flex: 1; text-align: center; }
-
-        .btn-add { width: 100%; background: #5d5751; color: #fff; border: none; padding: 16px; border-radius: 8px; font-weight: bold; font-size: 1.1rem; cursor: pointer; margin-top: 10px; }
-
-        table { width: 100%; border-collapse: collapse; margin: 20px 0; background: #fff; }
-        th, td { border: 1px solid #eaddca; padding: 15px 5px; text-align: center; }
-        th { background: #f9f6f1; color: #777; font-weight: normal; font-size: 0.9rem; }
-        td { font-weight: bold; font-size: 1.1rem; }
-        .sat { color: var(--sat); }
-        .sun { color: var(--sun); }
-
-        .list-item { background: #fff; padding: 15px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #eaddca; }
+        .date-selectors select { flex: 1; }
+        .btn-add { width: 100%; background: #5d5751; color: #fff; border: none; padding: 15px; border-radius: 8px; font-weight: bold; font-size: 1.1rem; cursor: pointer; margin-top: 5px; }
+        
+        /* スワイプ削除用スタイル */
+        .list-item-wrapper { position: relative; margin-bottom: 10px; overflow: hidden; border-radius: 10px; background: #ff3b30; }
+        .list-item { background: #fff; padding: 15px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #eaddca; transition: transform 0.3s ease; position: relative; z-index: 2; border-radius: 10px; }
         .list-info { flex-grow: 1; cursor: pointer; }
-        .btn-delete { background: #fdfaf5; color: #ccc; border: 1px solid #eee; width: 35px; height: 35px; border-radius: 50%; margin-left: 15px; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; }
+        .delete-confirm-btn { position: absolute; right: 0; top: 0; bottom: 0; width: 80px; background: #ff3b30; color: white; border: none; font-weight: bold; display: flex; align-items: center; justify-content: center; z-index: 1; cursor: pointer; }
 
-        .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
-        .btn { padding: 14px; border-radius: 8px; border: none; font-weight: bold; color: white; cursor: pointer; }
-        .btn-line { background: #06c755; }
-        .btn-mail { background: #70655d; }
-        .btn-print { background: #d4af37; grid-column: span 2; }
-
-        @media print {
-            body { background: white; padding: 0; }
-            #input-form, .list-section, button, .action-btns, .back-btn, .btn-delete { display: none !important; }
-            .card { box-shadow: none; border: none; padding: 0; width: 100%; }
-            h2 { font-size: 1.8rem; margin-top: 40px; }
-            table { width: 100%; border: 2px solid #333; }
-            th, td { border: 1px solid #333; color: black !important; }
-        }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; background: #fff; }
+        th, td { border: 1px solid #eaddca; padding: 12px 5px; text-align: center; }
+        th { background: #f9f6f1; font-size: 0.8rem; font-weight: normal; }
+        td { font-weight: bold; font-size: 1rem; }
+        .sat { color: var(--sat); } .sun { color: var(--sun); }
+        .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .btn { padding: 12px; border-radius: 8px; border: none; font-weight: bold; color: white; cursor: pointer; }
+        .btn-line { background: #06c755; } .btn-mail { background: #70655d; } .btn-print { background: #d4af37; grid-column: span 2; }
+        
+        @media print { body { background: white; padding: 0; } #input-form, .list-section, button, .action-btns, .back-btn { display: none !important; } .card { box-shadow: none; border: none; padding: 0; } h2 { font-size: 1.5rem; margin-top: 20px; } table { width: 100%; border: 1px solid #000; } th, td { border: 1px solid #000; color: black !important; } }
     </style>
 </head>
 <body>
-
 <div class="container">
-    <div class="header-deco"></div>
-    
     <div class="card" id="input-form">
         <h1>中陰管理録</h1>
-        <div class="form-group">
-            <label>故人御尊名</label>
-            <input type="text" id="name" placeholder="お名前を入力">
-        </div>
-        <div class="form-group">
-            <label>寂年月日（命日）</label>
-            <div class="date-selectors">
-                <select id="yearSelect"></select>
-                <select id="monthSelect"></select>
-                <select id="daySelect"></select>
-            </div>
-        </div>
-        <div class="form-group">
-            <label>行年（満年齢）</label>
-            <input type="number" id="deathAge" placeholder="入力なしでも可">
-        </div>
+        <div class="form-group"><label>故人御尊名</label><input type="text" id="name" placeholder="お名前" onkeydown="if(event.key==='Enter') saveData()"></div>
+        <div class="form-group"><label>寂年月日</label><div class="date-selectors"><select id="yearSelect"></select><select id="monthSelect"></select><select id="daySelect"></select></div></div>
+        <div class="form-group"><label>行年（満年齢）</label><input type="number" id="deathAge" placeholder="年齢" onkeydown="if(event.key==='Enter') saveData()"></div>
         <button class="btn-add" onclick="saveData()">名簿へ登録</button>
     </div>
-
-    <div id="detail-view" class="card" style="display:none;">
-        <button onclick="showList()" style="background:none; border:none; color:var(--accent); cursor:pointer; font-weight:bold; margin-bottom:15px;">« 一覧へ戻る</button>
-        <h2 id="view-title"></h2>
-        <div id="view-age" style="text-align:center; font-size:0.9rem; margin-bottom:10px; color:#888;"></div>
-        <table id="resultTable">
-            <thead><tr><th>法要名</th><th>修行日程</th></tr></thead>
-            <tbody id="tableBody"></tbody>
-        </table>
-        <div class="action-btns">
-            <button class="btn btn-line" onclick="sendLine()">LINEで送る</button>
-            <button class="btn btn-mail" onclick="sendMail()">メールで送る</button>
-            <button class="btn btn-print" onclick="window.print()">印刷用PDF作成</button>
-        </div>
-    </div>
-
-    <div class="list-section" id="list-section">
-        <h2 style="margin: 30px 0 15px;">御門徒 中陰一覧</h2>
-        <div id="member-list"></div>
-    </div>
+    <div id="detail-view" class="card" style="display:none;"><button onclick="showList()" style="background:none; border:none; color:var(--accent); font-weight:bold; margin-bottom:10px; cursor:pointer;">« 戻る</button><h2 id="view-title"></h2><div id="view-age" style="text-align:center; font-size:0.8rem; color:#888; margin-bottom:10px;"></div><table id="resultTable"><thead><tr><th>法要名</th><th>修行日程</th></tr></thead><tbody id="tableBody"></tbody></table><div class="action-btns"><button class="btn btn-line" onclick="sendLine()">LINE</button><button class="btn btn-mail" onclick="sendMail()">メール</button><button class="btn btn-print" onclick="window.print()">印刷/PDF</button></div></div>
+    <div class="list-section" id="list-section"><h2>中陰一覧 (全件保持)</h2><div id="member-list"></div></div>
 </div>
-
 <script>
-    // 祝日判定（簡易版）
-    function isHoliday(date) {
-        const m = date.getMonth() + 1; const d = date.getDate();
-        const h = ["1-1","1-2","1-3","2-11","2-23","3-20","4-29","5-3","5-4","5-5","8-11","9-21","9-22","9-23","10-12","11-3","11-23"];
-        return h.includes(`${m}-${d}`);
-    }
-
-    // 日付選択肢の生成
+    let startX = 0;
+    function isHoliday(date) { const m = date.getMonth() + 1; const d = date.getDate(); const h = ["1-1","1-2","1-3","2-11","2-23","3-20","4-29","5-3","5-4","5-5","8-11","9-21","9-22","9-23","10-12","11-3","11-23"]; return h.includes(`${m}-${d}`); }
     function initDateSelectors() {
-        const ySel = document.getElementById('yearSelect');
-        const mSel = document.getElementById('monthSelect');
-        const dSel = document.getElementById('daySelect');
-        
+        const ySel = document.getElementById('yearSelect'); const mSel = document.getElementById('monthSelect'); const dSel = document.getElementById('daySelect');
         const now = new Date();
-        for(let y=now.getFullYear(); y>=1926; y--) {
-            let era = y >= 2019 ? "令和" : y >= 1989 ? "平成" : "昭和";
-            ySel.add(new Option(`${y}年 (${era})`, y));
-        }
+        for(let y=now.getFullYear()+1; y>=1900; y--) { let era = y>=2019?"R":y>=1989?"H":y>=1926?"S":"M"; ySel.add(new Option(`${y} (${era})`, y)); }
         for(let m=1; m<=12; m++) mSel.add(new Option(`${m}月`, m));
         for(let d=1; d<=31; d++) dSel.add(new Option(`${d}日`, d));
-        
-        // 初期値を今日に
-        mSel.value = now.getMonth() + 1;
-        dSel.value = now.getDate();
+        ySel.value = now.getFullYear(); mSel.value = now.getMonth() + 1; dSel.value = now.getDate();
     }
-
     function saveData() {
-        const nameInput = document.getElementById('name');
-        const ageInput = document.getElementById('deathAge');
-        const y = document.getElementById('yearSelect').value;
-        const m = document.getElementById('monthSelect').value;
-        const d = document.getElementById('daySelect').value;
-        
+        const nI = document.getElementById('name'); const aI = document.getElementById('deathAge');
+        const y = document.getElementById('yearSelect').value; const m = document.getElementById('monthSelect').value; const d = document.getElementById('daySelect').value;
+        if(!nI.value) return;
         const dateStr = `${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`;
-
-        const newData = { id: Date.now(), name: nameInput.value || "無名", date: dateStr, age: ageInput.value };
-        let list = JSON.parse(localStorage.getItem('chuin_list') || "[]");
-        list.push(newData);
-        localStorage.setItem('chuin_list', JSON.stringify(list));
-        
-        // 入力をクリア
-        nameInput.value = "";
-        ageInput.value = "";
-        renderList();
-        alert("登録しました");
+        const newData = { id: Date.now(), name: nI.value, date: dateStr, age: aI.value };
+        let list = JSON.parse(localStorage.getItem('chuin_list_v2') || "[]");
+        list.push(newData); localStorage.setItem('chuin_list_v2', JSON.stringify(list));
+        nI.value = ""; aI.value = ""; renderList();
     }
-
-    function deleteItem(id, name) {
-        if (confirm(`${name} 様のデータを削除しますか？`)) {
-            let list = JSON.parse(localStorage.getItem('chuin_list') || "[]");
-            list = list.filter(item => item.id !== id);
-            localStorage.setItem('chuin_list', JSON.stringify(list));
-            renderList();
-        }
-    }
-
     function renderList() {
         const listDiv = document.getElementById('member-list');
-        let list = JSON.parse(localStorage.getItem('chuin_list') || "[]");
-        const now = new Date();
-        list = list.filter(item => {
-            const limit = new Date(item.date);
-            limit.setDate(limit.getDate() + 48);
-            return limit >= now;
-        });
-        listDiv.innerHTML = list.length ? "" : "<p style='text-align:center; color:#999; font-size:0.9rem;'>該当する御門徒はいらっしゃいません</p>";
-        list.forEach(item => {
-            const div = document.createElement('div');
-            div.className = 'list-item';
-            div.innerHTML = `<div class="list-info" onclick='showDetail(${JSON.stringify(item)})'><strong>${item.name} 様</strong><br><small style="color:#888;">命日: ${item.date}</small></div><button class="btn-delete" onclick='deleteItem(${item.id}, "${item.name}")'>×</button>`;
-            listDiv.appendChild(div);
+        let list = JSON.parse(localStorage.getItem('chuin_list_v2') || "[]");
+        listDiv.innerHTML = list.length ? "" : "<p style='text-align:center; color:#999;'>データなし</p>";
+        list.slice().reverse().forEach(item => {
+            const wrapper = document.createElement('div'); wrapper.className = 'list-item-wrapper';
+            wrapper.innerHTML = `
+                <div class="list-item" ontouchstart="handleTouchStart(event)" ontouchmove="handleTouchMove(event, this)" ontouchend="handleTouchEnd(event, this)">
+                    <div class="list-info" onclick='showDetail(${JSON.stringify(item)})'><strong>${item.name} 様</strong><br><small>命日: ${item.date}</small></div>
+                    <button class="pc-delete-btn" onclick="confirmDelete(this)" style="background:none; border:none; color:#ccc; cursor:pointer; font-size:1.2rem;">×</button>
+                </div>
+                <div class="delete-confirm-btn" onclick="deleteItem(${item.id})">削除</div>
+            `;
+            listDiv.appendChild(wrapper);
         });
     }
-
+    function confirmDelete(btn) { if(btn.innerText === "×") { btn.innerText = "消す"; btn.style.color = "red"; } else { deleteItemByBtn(btn); } }
+    function deleteItem(id) { let list = JSON.parse(localStorage.getItem('chuin_list_v2') || "[]"); list = list.filter(i => i.id !== id); localStorage.setItem('chuin_list_v2', JSON.stringify(list)); renderList(); }
+    function handleTouchStart(e) { startX = e.touches[0].clientX; }
+    function handleTouchMove(e, el) { let diff = startX - e.touches[0].clientX; if(diff > 50) el.style.transform = `translateX(-80px)`; if(diff < -50) el.style.transform = `translateX(0)`; }
+    function handleTouchEnd(e, el) {}
     function showDetail(item) {
-        document.getElementById('input-form').style.display = 'none';
-        document.getElementById('list-section').style.display = 'none';
-        document.getElementById('detail-view').style.display = 'block';
-        document.getElementById('view-title').innerText = `${item.name} 様 中陰表`;
+        document.getElementById('input-form').style.display = 'none'; document.getElementById('list-section').style.display = 'none'; document.getElementById('detail-view').style.display = 'block';
+        document.getElementById('view-title').innerText = `${item.name} 様`;
         if(item.age) {
             const birthYear = new Date(item.date).getFullYear() - parseInt(item.age);
-            const currentAge = new Date().getFullYear() - birthYear;
-            document.getElementById('view-age').innerText = `行年: ${item.age}歳 / 存命であれば本年約${currentAge}歳`;
-        } else { document.getElementById('view-age').innerText = ""; }
+            document.getElementById('view-age').innerText = `行年: ${item.age}歳 / 存命なら今年: 約${new Date().getFullYear() - birthYear}歳`;
+        }
         const baseDate = new Date(item.date);
         const events = [{n:"初七日",d:6},{n:"二七日",d:13},{n:"三七日",d:20},{n:"四七日",d:27},{n:"五七日",d:34},{n:"六七日",d:41},{n:"四十九日",d:48},{n:"百箇日",d:99}];
-        const tbody = document.getElementById('tableBody');
-        tbody.innerHTML = "";
+        const tbody = document.getElementById('tableBody'); tbody.innerHTML = "";
         events.forEach(e => {
             const evD = new Date(baseDate); evD.setDate(baseDate.getDate() + e.d);
-            const day = evD.getDay();
-            let cls = (day === 6) ? "sat" : (day === 0 || isHoliday(evD)) ? "sun" : "";
-            const dateStr = `${evD.getMonth()+1}月${evD.getDate()}日(${["日","月","火","水","木","金","土"][day]})`;
-            tbody.innerHTML += `<tr><th>${e.n}</th><td class="${cls}">${dateStr}</td></tr>`;
+            const day = evD.getDay(); let cls = (day===6)?"sat":(day===0||isHoliday(evD))?"sun":"";
+            tbody.innerHTML += `<tr><th>${e.n}</th><td class="${cls}">${evD.getMonth()+1}/${evD.getDate()}(${["日","月","火","水","木","金","土"][day]})</td></tr>`;
         });
     }
-
-    function showList() {
-        document.getElementById('input-form').style.display = 'block';
-        document.getElementById('list-section').style.display = 'block';
-        document.getElementById('detail-view').style.display = 'none';
-    }
-
-    window.onload = () => { initDateSelectors(); renderList(); };
-
+    function showList() { document.getElementById('input-form').style.display = 'block'; document.getElementById('list-section').style.display = 'block'; document.getElementById('detail-view').style.display = 'none'; renderList(); }
+    function getShareText() { return document.getElementById('view-title').innerText + "\n" + Array.from(document.querySelectorAll('#tableBody tr')).map(tr => `${tr.querySelector('th').innerText}: ${tr.querySelector('td').innerText}`).join('\n'); }
     function sendLine() { window.open(`https://line.me/R/msg/text/?${encodeURIComponent(getShareText())}`); }
-    function sendMail() { window.location.href = `mailto:?subject=中陰法要日程&body=${encodeURIComponent(getShareText())}`; }
-    function getShareText() {
-        const title = document.getElementById('view-title').innerText;
-        const age = document.getElementById('view-age').innerText;
-        const rows = Array.from(document.querySelectorAll('#tableBody tr')).map(tr => `${tr.querySelector('th').innerText}: ${tr.querySelector('td').innerText}`).join('\n');
-        return `【${title}】\n${age}\n\n${rows}`;
-    }
+    function sendMail() { window.location.href = `mailto:?subject=中陰日程&body=${encodeURIComponent(getShareText())}`; }
+    window.onload = () => { initDateSelectors(); renderList(); };
 </script>
 </body>
 </html>
